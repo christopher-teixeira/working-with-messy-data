@@ -1,26 +1,60 @@
 /*-- scss:defaults --*/
 
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400&display=swap');
+
 // fonts
-$font-family-sans-serif: montserrat, sans-serif !default;
+$font-heading: montserrat, sans-serif !default;
+$font-body: roboto, sans-serif !default;
+$font-code: roboto_mono, monospace !default;
+
+$font-family-sans-serif: $font-body;
 
 // colors
-$body-bg: #fff !default;
-$body-color: #212529 !default;
-$link-color: #0088CC !default;
-$selection-bg: #999999 !default;
+$white: #F2F2F2 !default;
+$dark-blue: #000F30 !default;
+$dark-teal: #003443 !default;
+$light-blue: #07BEFB !default;
+$blue: #00235C !default;
+$gray: #ccc !default;
+$dark-gray: #666 !default;
+
+$body-bg: $white;
+$body-color: $blue;
+$link-color: $dark-teal;
+$selection-bg: $dark-gray;
 
 // headings
-$presentation-heading-font: montserrat, sans-serif !default;
-$presentation-heading-color: #212529 !default;
+$presentation-heading-font: $font-heading;
+$presentation-heading-color: $dark-blue;
 $presentation-h1-font-size:	2.0em;
 $presentation-h2-font-size:	1.6em;
 $presentation-h3-font-size:	1.3em;
 $presentation-h4-font-size:	1em;
 
-/*-- scss:rules --*/
+$presentation-font-size-root: 32px;
+$presentation-block-margin: 6px;
+
+$mermaid-bg-color: $white;
+$mermaid-edge-color: $dark-blue;
+$mermaid-node-fg-color: $body-color;
+$mermaid-fg-color: $body-color;
+$mermaid-fg-color--lighter: lighten($body-color, 10%);
+$mermaid-fg-color--lightest: lighten($body-color, 20%);
+$mermaid-font-family: $font-body;
+$mermaid-label-bg-color: $body-bg;
+$mermaid-label-fg-color: $blue;
+$mermaid-node-bg-color: rgba($white, 0.1);
+$mermaid-node-fg-color: $blue;
 
 .reveal a {
   line-height: 1.3em;
+}
+
+#titleslideh1, #titlename, #presentation-date {
+  color: $white !important;
+
 }
 
 #credit {
@@ -40,3 +74,85 @@ $presentation-h4-font-size:	1em;
 .variables {
   font-size: .7em;
 }
+
+.reveal a {
+  line-height: 1.3em;
+}
+
+li span {
+  color: $link-color;
+}
+
+#name {
+  color: $blue !important;
+}
+
+#subtitle {
+  color: $dark-blue;
+  text-align: center;
+}
+
+h3 {
+    color: $dark-blue !important;
+    text-align: center;
+}
+
+h4 {
+    color: $dark-blue !important;
+    text-align: center;
+}
+
+p img {
+    margin: 0 auto !important;
+}
+
+#text-highlight {
+    color: $blue !important;
+}
+
+#icons {
+    filter: invert(100%);
+    width: 50%;
+    margin: 0 auto;
+}
+
+.center {
+    display: block !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    width: 75%;
+}
+
+p span.img-caption {
+  padding-right: 2.0em;
+  font-style: italic;
+  font-size: 0.7em;
+}
+
+i {
+  color: $blue;
+  margin-top: 0.5em;
+  margin-bottom: 0.5em;
+}
+
+.callout.callout-style-simple {
+  border-left-color: $blue !important;
+  background-color: $white;
+  color: $blue;
+}
+
+.center-xy {
+  display: flex; 
+  justify-content: center; 
+  align-items: center; 
+  height: 90%;
+}
+
+#credit {
+  text-align: center;
+}
+
+#small-bullets ul li {
+  font-size: 0.9em;
+}
+

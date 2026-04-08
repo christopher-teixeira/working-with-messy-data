@@ -1,9 +1,10 @@
 ---
 format:
     revealjs:
-        logo: img/https___comm.mitre.org_strategiccommunications_wp-content_uploads_sites_170_2020_01_MITRE_logos_Base.svg
-        footer: © 2023 THE MITRE CORPORATION. ALL RIGHTS RESERVED. Approved for public release; distribution unlimited. Case number 23-03859-1.
-        theme: mitre-template.scss
+        # logo: img/https___comm.mitre.org_strategiccommunications_wp-content_uploads_sites_170_2020_01_MITRE_logos_Base.svg
+        logo: img/icon.png
+        footer: © 2026 Christopher Teixeira. All rights reserved.
+        theme: cteixeira_theme.scss
         width: 1350
         self-contained: true
         preload-iframes: true
@@ -16,14 +17,11 @@ format:
         scrollable: true
 
 ---
-# Working with Messy Data
 
-<span id="name">Christopher Teixeira</span><br>
-`r format(Sys.Date(), "%B %d, %Y")`
+# <span id="titleslideh1">Working with Messy Data</span> {background-image="img/Blank with website.png" background-size="contain" background-position="center" background-repeat="no-repeat"}
 
-::: {.footer id="release-clause"}
-The author's affiliation with The MITRE Corporation is provided for identification pusposes only, and is not intended to convey or imply MITRE's concurrence with, or support for, the positions, opinions or viewpoints expressed by the author. 
-:::
+<span id="titlename">Christopher Teixeira</span><br>
+<span id="presentation-date">April 10, 2026</span>
 
 ## A little about me... {.smaller}
 
@@ -35,8 +33,7 @@ The author's affiliation with The MITRE Corporation is provided for identificati
 <br>
 
 ### Christopher Teixeira {id="name"}
-### Principal Data Scientist
-### The MITRE Corporation
+### Data Scientist
 
 <br><br>
 
@@ -44,9 +41,10 @@ The author's affiliation with The MITRE Corporation is provided for identificati
 ::: {.column width="45%"}
 #### Interests
 
-- Data Analytics
-- Applied Statistics
-- Operations Research
+- Applied Probability
+- Data Visualization
+- Machine Learning
+- Responsible AI
 
 :::
 
@@ -63,10 +61,75 @@ The author's affiliation with The MITRE Corporation is provided for identificati
 
 ::: {.column width="30%"}
 
-![](img/profile.png){fig-align="center"}
+```{mermaid}
+flowchart TD
+    WPI(Worcester Polytechnic Institute<br/><i>BS in Mathematics</i>)
+    SAIC(SAIC<br/><i>Operations Research Analyst</i>)
+    GMU(George Mason University<br/><i>BS in Mathematics</i>)
+    IBM(IBM<br/><i>Advanced Analytics Senior Consultant</i>)
+    Epsilon(Epsilon<br/><i>Senior Analytic Consultant</i>)
+    MITRE(MITRE<br/><i>Principal Data Scientist</i>)
+    Future(To be announced...)
+    
+    WPI --> SAIC
+    SAIC --> GMU
+    GMU --> IBM
+    IBM --> Epsilon
+    Epsilon --> MITRE
+    MITRE --> Future
+    
+```
 
 :::
 ::::
+
+## A little about me... {.smaller}
+
+<br><br>
+
+:::: {.columns}
+
+::: {.column width="70%"}
+<br>
+
+### Christopher Teixeira {id="name"}
+### Data Scientist
+
+<br><br>
+
+:::
+
+::: {.column width="30%"}
+
+#### Interests
+
+- Applied Probability
+- Data Visualization
+- Machine Learning
+- Responsible AI
+
+:::
+::::
+
+```{mermaid}
+---
+displayMode: ""
+---
+gantt
+    title Professional Timeline
+    dateFormat  YYYY-MM
+    axisFormat %Y
+    todayMarker off
+    section Education
+    WPI (BS Mathematics):a1, 2002-09, 2006-06
+    GMU (MS Operations Research):a2, 2008-08, 2010-12
+    section Experience
+    SAIC                    :b1, 2006-06, 2010-11
+    IBM                     :b2, 2010-11, 2012-08
+    Epsilon                 :b3, 2012-08, 2014-07
+    MITRE                   :b4, 2014-07, 2026-04
+    To be Announced :active, b5, 2026-04, 2028-12
+```
 
 ## Setup {visibility="hidden"}
 
@@ -79,6 +142,7 @@ library(ggplot2)
 library(ggExtra)
 library(knitr)
 library(scales)
+library(qrcode)
 
 # Practioner data from:
 # https://data.cms.gov/provider-summary-by-type-of-service/medicare-physician-other-practitioners/medicare-physician-other-practitioners-by-provider
@@ -505,6 +569,10 @@ Pins can be automatically versioned, making it straightforward to track changes,
 
 ## Discussion / Contact Info
 
+:::: {.columns}
+
+::: {.column width="40%"}
+
 <br><br>
 
 ::: {id="credit"}
@@ -515,23 +583,21 @@ Pins can be automatically versioned, making it straightforward to track changes,
 
 :::
 
-:::: {.columns}
-
-::: {.column width="40%"}
-
 <br><br>
 
 [{{< fa envelope size=xl >}} chris@christopherteixeira.com](mailto:chris@christopherteixeira.com)
 
 [{{< fa brands linkedin size=xl >}} in/christopherteixeira](https://www.linkedin.com/in/christopherteixeira/)
 
-[{{< fa brands github size=xl >}} ct-analytics](https://github.com/ct-analytics)
+[{{< fa brands github size=xl >}} christopher-teixeira](https://github.com/christopher-teixeira)
 
 :::
 
 ::: {.column width="60%"}
 
 ![](https://imgs.xkcd.com/comics/flawed_data.png){fig-align="center"}
+
+![](img/qr_linkedin.svg){fig-align="center"}
 
 :::
 
