@@ -10,6 +10,7 @@ $font-body: roboto, sans-serif !default;
 $font-code: roboto_mono, monospace !default;
 
 $font-family-sans-serif: $font-body;
+$font-family-monospace: $font-code;
 
 // colors
 $white: #F2F2F2 !default;
@@ -21,20 +22,22 @@ $gray: #ccc !default;
 $dark-gray: #666 !default;
 
 $body-bg: $white;
-$body-color: $blue;
-$link-color: $dark-teal;
-$selection-bg: $dark-gray;
+$body-color: $dark-blue;
+$link-color: $blue;
+$selection-bg: $gray;
 
 // headings
 $presentation-heading-font: $font-heading;
-$presentation-heading-color: $dark-blue;
-$presentation-h1-font-size:	2.0em;
-$presentation-h2-font-size:	1.6em;
-$presentation-h3-font-size:	1.3em;
+$presentation-heading-color: $dark-teal;
+$presentation-h1-font-size:	2.2em;
+$presentation-h2-font-size:	1.5em;
+$presentation-h3-font-size:	1.2em;
 $presentation-h4-font-size:	1em;
 
 $presentation-font-size-root: 32px;
 $presentation-block-margin: 6px;
+
+$tabset-border-color: $dark-teal;
 
 $mermaid-bg-color: $white;
 $mermaid-edge-color: $dark-blue;
@@ -43,6 +46,7 @@ $mermaid-fg-color: $body-color;
 $mermaid-fg-color--lighter: lighten($body-color, 10%);
 $mermaid-fg-color--lightest: lighten($body-color, 20%);
 $mermaid-font-family: $font-body;
+$mermaid-font-size: 1em;
 $mermaid-label-bg-color: $body-bg;
 $mermaid-label-fg-color: $blue;
 $mermaid-node-bg-color: rgba($white, 0.1);
@@ -50,6 +54,22 @@ $mermaid-node-fg-color: $blue;
 
 .reveal a {
   line-height: 1.3em;
+}
+
+.slide-menu-wrapper .slide-menu-item,
+.slide-menu-wrapper .slide-menu-item-vertical {
+  background-color: $gray !important; 
+  color: $dark-blue !important;
+}
+
+.slide-menu-wrapper .active-menu-panel li.selected {
+  background-color: $dark-teal !important; 
+  color: $white !important;
+}
+
+.reveal .slide aside,
+.reveal .slide div.aside {
+  color: $body-color !important;
 }
 
 #titleslideh1, #titlename, #presentation-date {
@@ -71,35 +91,26 @@ $mermaid-node-fg-color: $blue;
   text-align: center;
 }
 
-.variables {
-  font-size: .7em;
-}
+// .variables {
+//   font-size: .7em;
+// }
 
-.reveal a {
-  line-height: 1.3em;
-}
+// .reveal a {
+//   line-height: 1.3em;
+// }
 
-li span {
-  color: $link-color;
-}
+// li span {
+//   color: $link-color;
+// }
 
-#name {
+.name {
   color: $blue !important;
+  text-align: center;
 }
 
 #subtitle {
   color: $dark-blue;
   text-align: center;
-}
-
-h3 {
-    color: $dark-blue !important;
-    text-align: center;
-}
-
-h4 {
-    color: $dark-blue !important;
-    text-align: center;
 }
 
 p img {
@@ -153,6 +164,6 @@ i {
 }
 
 #small-bullets ul li {
-  font-size: 0.9em;
+  font-size: 0.8em;
 }
 

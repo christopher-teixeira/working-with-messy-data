@@ -77,6 +77,7 @@ gantt
 ```{r}
 #| label: setup
 
+# Load R libraries needed for this presentation.
 library(tidyverse)
 library(jsonlite)
 library(ggplot2)
@@ -87,6 +88,7 @@ library(qrcode)
 library(baseballr)
 library(reticulate)
 
+# Install Python packages if not already installed.
 py_require(c("pybaseball","pandas","pyskim","scikit-learn","itables",'seaborn','matplotlib'))
 
 # Baseball data from:
@@ -152,6 +154,7 @@ print(df.head().to_markdown(index=False))
 #| echo: false
 #| output: false
 
+# This block is for execution only.
 import pybaseball as pb
 import pandas as pd
 
@@ -167,6 +170,7 @@ df = pb.statcast(
 #| output: asis
 #| echo: false
 
+# This block is for execution only.
 print(df.head().to_markdown(index=False))
 ```
 
@@ -205,10 +209,9 @@ knitr::kable(head(df.subset), format="html")
 #| eval: false
 #| echo: true
 
-# Subset down to the columns of interest.
+# Subset the data down to a select few to work with. 
+# Then convert player_name and description variables to categorical variables. 
 df_subset = df[['player_name', 'description', 'launch_speed', 'launch_angle', 'launch_speed_angle']].copy()
-
-# Convert ID and zip code columns to categorical. 
 categorical_cols = ["player_name","description"]
 df_subset[categorical_cols]=df_subset[categorical_cols].apply(pd.Categorical)
 
@@ -217,6 +220,8 @@ df_subset[categorical_cols]=df_subset[categorical_cols].apply(pd.Categorical)
 ```{python}
 #| output: asis
 #| echo: false
+
+# This block is for execution only.
 df_subset = df[['player_name', 'description', 'launch_speed', 'launch_angle', 'launch_speed_angle']].copy().reset_index(drop=True)
 categorical_cols = ["player_name","description"]
 df_subset[categorical_cols]=df_subset[categorical_cols].apply(pd.Categorical)
@@ -264,6 +269,10 @@ skim(df.subset)
 #| python.reticulate: true
 #| eval: true
 #| echo: true
+
+# Use the pyskim package to examine the dataset. 
+# Produces a high level summary (# of rows/columns, column types)
+# For each column type, it produces details about each variable.
 
 from pyskim import skim
 skim(df_subset)
@@ -319,6 +328,7 @@ ggMarginal(g, type="histogram")
 import seaborn as sns
 import matplotlib.pyplot as plt
 
+# Create a scatter plot with the launch speed and launch angle.
 g = sns.jointplot(
   data=df_subset,
   x='launch_speed',
@@ -339,17 +349,14 @@ plt.show()
 #| warning: false
 #| message: false
 
-
+# This block is for execution only.
 import seaborn as sns
 import matplotlib.pyplot as plt
-
 g = sns.jointplot(x=df_subset['launch_speed'],
                   y=df_subset['launch_angle'],
                   kind='scatter')
 g.set_axis_labels("Launch Speed", "Launch Angle")
-
 plt.show()
-
 ```
 :::
 ::::
@@ -426,11 +433,13 @@ complete(imputed) |>
 from sklearn.experimental import enable_iterative_imputer
 from sklearn.impute import IterativeImputer
 
+# Filter down to balls put in play that should have values.
 df_train = df_subset[df_subset['description'] == 'hit_into_play'].copy()
 
 numeric_cols = ['launch_speed', 'launch_angle']
 df_numeric = df_train[numeric_cols]
 
+# Impute missing data using predictive mean matching
 imputer = IterativeImputer(random_state=42, max_iter=10)
 imputed_data = imputer.fit_transform(df_numeric)
 
@@ -439,7 +448,6 @@ df_imputed = pd.DataFrame(imputed_data, columns=numeric_cols, index=df_train.ind
 df_final = pd.concat([df_train[['player_name', 'description']], df_imputed], axis=1)
 
 print(df_final.head(20).to_markdown(index=False))
-
 ```
 
 :::
