@@ -33,68 +33,8 @@ format:
 ::: {.column width="70%"}
 <br>
 
-### Christopher Teixeira {id="name"}
-### Data Scientist
-
-<br><br>
-
-::::{.columns}
-::: {.column width="45%"}
-#### Interests
-
-- Applied Probability
-- Data Visualization
-- Machine Learning
-- Responsible AI
-
-:::
-
-::: {.column width="45%"}
-#### Education
-
-- MS in Operations Research, George Mason University
-- BSc in Mathematics, Worcester Polytechnic Institute
-
-:::
-::::
-
-:::
-
-::: {.column width="30%"}
-
-```{mermaid}
-flowchart TD
-    WPI(Worcester Polytechnic Institute<br/><i>BS in Mathematics</i>)
-    SAIC(SAIC<br/><i>Operations Research Analyst</i>)
-    GMU(George Mason University<br/><i>BS in Mathematics</i>)
-    IBM(IBM<br/><i>Advanced Analytics Senior Consultant</i>)
-    Epsilon(Epsilon<br/><i>Senior Analytic Consultant</i>)
-    MITRE(MITRE<br/><i>Principal Data Scientist</i>)
-    Future(To be announced...)
-    
-    WPI --> SAIC
-    SAIC --> GMU
-    GMU --> IBM
-    IBM --> Epsilon
-    Epsilon --> MITRE
-    MITRE --> Future
-    
-```
-
-:::
-::::
-
-## A little about me... {.smaller}
-
-<br><br>
-
-:::: {.columns}
-
-::: {.column width="70%"}
-<br>
-
-### Christopher Teixeira {id="name"}
-### Data Scientist
+### Christopher Teixeira {.name}
+#### Data Scientist {.name}
 
 <br><br>
 
@@ -102,7 +42,7 @@ flowchart TD
 
 ::: {.column width="30%"}
 
-#### Interests
+#### Interests {.name}
 
 - Applied Probability
 - Data Visualization
@@ -135,7 +75,7 @@ gantt
 ## Setup {visibility="hidden"}
 
 ```{r}
-#| label: r_setup
+#| label: setup
 
 library(tidyverse)
 library(jsonlite)
@@ -145,28 +85,12 @@ library(knitr)
 library(scales)
 library(qrcode)
 library(baseballr)
+library(reticulate)
+
+py_require(c("pybaseball","pandas","pyskim","scikit-learn","itables",'seaborn','matplotlib'))
 
 # Baseball data from:
 # https://baseballsavant.mlb.com/statcast_search/csv?all=true&hfPT=&hfAB=&hfBBT=&hfPR=&hfZ=&stadium=&hfBBL=&hfNewZones=&hfGT=R%7CPO%7CS%7C&hfC&hfSea=2025%7C&hfSit=&hfOuts=&opponent=&pitcher_throws=&batter_stands=&hfSA=&player_type=batter&hfInfield=&team=&position=&hfOutfield=&hfRO=&home_road=&game_date_gt=2025-05-01&game_date_lt=2025-05-07&hfFlag=&hfPull=&metric_1=&hfInn=&min_pitches=0&min_results=0&group_by=name&sort_col=pitches&player_event_sort=h_launch_speed&sort_order=desc&min_abs=0&type=details
-```
-
-```{python}
-#| python.reticulate: FALSE
-#| label: python_setup
-#| eval: false
-
-# import pandas as pd
-# url = "https://data.cms.gov/data-api/v1/dataset/8889d81e-2ee7-448f-8713-f071038289b5/data?size=5000"
-# df = pd.read_json(url)
-# df.to_html()
-
-# cols = [1,13,20,21,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73]
-# df.loc[:,cols]
-# numeric_cols = df.columns.drop(["Rndrng_NPI","Rndrng_Prvdr_Zip5"])
-# df[numeric_cols]=df[numeric_cols].apply(pd.to_numeric, errors='coerce')
-# categorical_cols = ["Rndrng_NPI","Rndrng_Prvdr_Zip5"]
-# df[categorical_cols]=df[categorical_cols].apply(pd.Categorical)
-
 ```
 
 ## Reading in data {.smaller}
@@ -187,7 +111,7 @@ library(baseballr)
 
 library(baseballr)
 
-# Download and convert the JSON file to a data frame
+# Download a week of batting data from Statcast.
 df <- statcast_search(
   start_date = "2025-05-01", 
   end_date = "2025-05-07", 
@@ -203,22 +127,49 @@ knitr::kable(head(df), format="html")
 
 ```{python}
 #| label: python_readdata
-#| python.reticulate: FALSE
+#| python.reticulate: true
 #| eval: false
 #| echo: true
 
+# pybaseball provides functions for accessing baseball data, including 
+#   the statcast function which allows you to access Statcast data from MLB.
+
+# More info can be found here: https://baseballr.com/reference/statcast_search/
+
+import pybaseball as pb
 import pandas as pd
 
-# URL for the CMS data used in these slides
-url = "https://data.cms.gov/data-api/v1/dataset/8889d81e-2ee7-448f-8713-f071038289b5/data?size=5000"
-
-# Download and convert the JSON file to a data frame
-df = pd.read_json(url)
-
+df = pb.statcast(
+    start_dt="2025-05-01", 
+    end_dt="2025-05-07",
+    verbose=False
+) 
 # View the data frame in a friendly format for Quarto
-df.to_html()
-
+print(df.head().to_markdown(index=False))
 ``` 
+
+```{python}
+#| echo: false
+#| output: false
+
+import pybaseball as pb
+import pandas as pd
+
+df = pb.statcast(
+    start_dt="2025-05-01", 
+    end_dt="2025-05-07",
+    verbose=False
+) 
+
+```
+
+```{python}
+#| output: asis
+#| echo: false
+
+print(df.head().to_markdown(index=False))
+```
+
 
 :::
 
@@ -250,22 +201,26 @@ knitr::kable(head(df.subset), format="html")
 
 ```{python}
 #| label: python_datatypes
-#| python.reticulate: FALSE
+#| python.reticulate: true
 #| eval: false
 #| echo: true
 
 # Subset down to the columns of interest.
-cols = [0,12,19,20,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72]
-df_subset = df.iloc[:,cols]
-
-# Convert character to numeric columns. 
-numeric_cols = df_subset.columns.drop(["Rndrng_NPI","Rndrng_Prvdr_Zip5"])
-df_subset[numeric_cols]=df_subset[numeric_cols].apply(pd.to_numeric, errors='coerce')
+df_subset = df[['player_name', 'description', 'launch_speed', 'launch_angle', 'launch_speed_angle']].copy()
 
 # Convert ID and zip code columns to categorical. 
-categorical_cols = ["Rndrng_NPI","Rndrng_Prvdr_Zip5"]
+categorical_cols = ["player_name","description"]
 df_subset[categorical_cols]=df_subset[categorical_cols].apply(pd.Categorical)
 
+```
+
+```{python}
+#| output: asis
+#| echo: false
+df_subset = df[['player_name', 'description', 'launch_speed', 'launch_angle', 'launch_speed_angle']].copy().reset_index(drop=True)
+categorical_cols = ["player_name","description"]
+df_subset[categorical_cols]=df_subset[categorical_cols].apply(pd.Categorical)
+print(df_subset.head().to_markdown(index=False))
 ```
 
 :::
@@ -306,8 +261,9 @@ skim(df.subset)
 
 ```{python}
 #| label: python_eda_univariate
-#| python.reticulate: FALSE
-#| eval: false
+#| python.reticulate: true
+#| eval: true
+#| echo: true
 
 from pyskim import skim
 skim(df_subset)
@@ -318,7 +274,7 @@ skim(df_subset)
 
 ## Applying EDA: Multivariate {.smaller}
 
-::: {.panel-tabset}
+::::: {.panel-tabset}
 
 ### R
 
@@ -350,24 +306,54 @@ ggMarginal(g, type="histogram")
 
 ### Python
 
+:::: {.columns}
+::: {.column width="50%"}
 ```{python}
-#| label: python_eda_multivariate
-#| python.reticulate: FALSE
 #| eval: false
+#| echo: true
+#| results: false
+#| warning: false
+#| message: false
+#| output: false
 
 import seaborn as sns
 import matplotlib.pyplot as plt
 
-g = sns.jointplot(x=df_subset['Bene_Feml_Cnt'],
-                  y=df_subset['Bene_Male_Cnt'],
-                  kind='scatter')
-g.set_axis_labels("Total Female Beneficiaries","Total Male Beneficiaries")
+g = sns.jointplot(
+  data=df_subset,
+  x='launch_speed',
+  y='launch_angle',
+  kind='scatter')
+g.set_axis_labels("Launch Speed", "Launch Angle")
 
 plt.show()
 
 ```
+:::
 
-::: 
+::: {.column width="50%"}
+```{python}
+#| eval: true
+#| echo: false
+#| results: false
+#| warning: false
+#| message: false
+
+
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+g = sns.jointplot(x=df_subset['launch_speed'],
+                  y=df_subset['launch_angle'],
+                  kind='scatter')
+g.set_axis_labels("Launch Speed", "Launch Angle")
+
+plt.show()
+
+```
+:::
+::::
+:::::
 
 
 # Working with missing data
@@ -409,7 +395,9 @@ There are two general approaches:
 ```{r}
 #| label: r_mice
 #| echo: true
-#| eval: false
+#| eval: true
+#| message: false
+#| warning: false
 
 library(mice)
 
@@ -418,10 +406,12 @@ df.to.impute <- df.subset |> filter(description=="hit_into_play")
 
 # Impute missing data using predictive mean matching
 imputed <- df.to.impute |>
-    mice(m=1, maxit=10, seed=42, method="pmm")
+    mice(m=1, maxit=10, seed=42, method="pmm", print=FALSE)
 
 # Show the complete dataset including imputed values
-complete(imputed)
+complete(imputed) |> 
+  head() |> 
+  knitr::kable(format="html")
 
 ```
 
@@ -429,21 +419,26 @@ complete(imputed)
 
 ```{python}
 #| label: python_mice
-#| python.reticulate: FALSE
-#| eval: false
+#| eval: true
+#| echo: true
+#| output: asis
 
 from sklearn.experimental import enable_iterative_imputer
 from sklearn.impute import IterativeImputer
 
+df_train = df_subset[df_subset['description'] == 'hit_into_play'].copy()
+
+numeric_cols = ['launch_speed', 'launch_angle']
+df_numeric = df_train[numeric_cols]
+
 imputer = IterativeImputer(random_state=42, max_iter=10)
+imputed_data = imputer.fit_transform(df_numeric)
 
-df_train=df_subset.loc[:,["Bene_CC_Hyprtnsn_Pct"]]
+df_imputed = pd.DataFrame(imputed_data, columns=numeric_cols, index=df_train.index)
 
-imputer.fit(df_train)
+df_final = pd.concat([df_train[['player_name', 'description']], df_imputed], axis=1)
 
-df_imputed = imputer.transform(df_train)
-
-df_imputed[:20]
+print(df_final.head(20).to_markdown(index=False))
 
 ```
 
@@ -577,6 +572,22 @@ The pins package publishes data, models, and other R objects, making it easy to 
 
 Pins can be automatically versioned, making it straightforward to track changes, re-run analyses on historical data, and undo mistakes.^[https://pins.rstudio.com/] Pins is available in [R](https://pins.rstudio.com/) and [Python](https://rstudio.github.io/pins-python/).
 
+# How might AI start to impact working with messy data?
+
+## Shifting from manual scripting to "ambient" analysis
+
+Historically, Exploratory Data Analysis (EDA) required a context switch: writing code to see what the data looked like. Tools like Databot represents a shift toward Ambient EDA, where the data’s profile is always visible alongside the code.
+
+::: {.incremental id="small-bullets"}
+**Key Concepts for the Future of Data Quality** 
+
+- **Zero-Latency Profiling:** Instead of "Ask and Wait," Databot provides "Always-On" insights. The moment a dataframe is created or modified, quality metrics (distributions, missing values, and types) are updated instantly.
+- **The "Sidecar" UI Pattern:** The future of data science IDEs is moving toward a hybrid approach: using the console for transformation and a dedicated, persistent UI for observation.
+- **Integrated Data Health Monitoring:** Future tools will likely treat data quality as a "linter" for datasets. Just as code editors highlight syntax errors, Databot highlights "data errors" as you work.
+- **Language-Agnostic Exploration:** Databot works across Python and R, pointing to a future where EDA tools are tied to the environment rather than specific language libraries, ensuring a consistent quality-check workflow regardless of the stack.
+
+:::
+
 ## Discussion / Contact Info
 
 :::: {.columns}
@@ -587,7 +598,7 @@ Pins can be automatically versioned, making it straightforward to track changes,
 
 ::: {id="credit"}
 
-### Christopher Teixeira
+### Christopher Teixeira {.name}
 
 [christopherteixeira.com](https://www.christopherteixeira.com)
 
