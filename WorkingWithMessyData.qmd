@@ -1,4 +1,5 @@
 ---
+engine: knitr
 format:
     revealjs:
         # logo: img/https___comm.mitre.org_strategiccommunications_wp-content_uploads_sites_170_2020_01_MITRE_logos_Base.svg
@@ -143,9 +144,10 @@ library(ggExtra)
 library(knitr)
 library(scales)
 library(qrcode)
+library(baseballr)
 
-# Practioner data from:
-# https://data.cms.gov/provider-summary-by-type-of-service/medicare-physician-other-practitioners/medicare-physician-other-practitioners-by-provider
+# Baseball data from:
+# https://baseballsavant.mlb.com/statcast_search/csv?all=true&hfPT=&hfAB=&hfBBT=&hfPR=&hfZ=&stadium=&hfBBL=&hfNewZones=&hfGT=R%7CPO%7CS%7C&hfC&hfSea=2025%7C&hfSit=&hfOuts=&opponent=&pitcher_throws=&batter_stands=&hfSA=&player_type=batter&hfInfield=&team=&position=&hfOutfield=&hfRO=&home_road=&game_date_gt=2025-05-01&game_date_lt=2025-05-07&hfFlag=&hfPull=&metric_1=&hfInn=&min_pitches=0&min_results=0&group_by=name&sort_col=pitches&player_event_sort=h_launch_speed&sort_order=desc&min_abs=0&type=details
 ```
 
 ```{python}
@@ -176,12 +178,21 @@ library(qrcode)
 ```{r}
 #| label: r_readdata
 #| echo: true
+#| code-overflow: wrap
 
-# URL for the CMS data used in these slides
-url <- "https://data.cms.gov/data-api/v1/dataset/8889d81e-2ee7-448f-8713-f071038289b5/data?size=5000"
+# baseballr provides functions for accessing baseball data, including 
+#   the statcast_search function which allows you to access Statcast data from MLB.
+
+# More info can be found here: https://baseballr.com/reference/statcast_search/
+
+library(baseballr)
 
 # Download and convert the JSON file to a data frame
-df <- jsonlite::fromJSON(url)
+df <- statcast_search(
+  start_date = "2025-05-01", 
+  end_date = "2025-05-07", 
+  player_type = "batter"
+)
 
 # View the data frame in a friendly format for Quarto
 knitr::kable(head(df), format="html")
@@ -222,16 +233,14 @@ df.to_html()
 #| echo: true
 
 # Subset the data down to a select few to work with. 
-# Then convert "Bene_" and "Tot_" variables to numeric. 
-# The ID and zip code variables get converted to factors.
+# Then convert player_name and description variables to factors. 
 df.subset <- df |> 
-    select(Rndrng_NPI,
-           Rndrng_Prvdr_Zip5,
-           Tot_Benes,
-           Tot_Srvcs,
-           starts_with("Bene_")) |>
-    mutate(across(starts_with(c("Bene_","Tot_")), as.numeric),
-           across(starts_with("Rndrng_"), factor))
+  select(player_name, 
+          launch_speed, 
+          launch_angle, 
+          launch_speed_angle, 
+          description) |>
+  mutate(across(c(player_name,description), factor))
 
 # View the data frame in a friendly format for Quarto
 knitr::kable(head(df.subset), format="html")
@@ -263,9 +272,9 @@ df_subset[categorical_cols]=df_subset[categorical_cols].apply(pd.Categorical)
 
 ## Exploratory data analysis {.smaller}
 
-Exploratory data analysis (EDA) is used by data scientists to analyze and investigate data sets and summarize their main characteristics, often employing data visualization methods. It helps determine how best to manipulate data sources to get the answers you need, making it easier for data scientists to discover patterns, spot anomalies, test a hypothesis, or check assumptions. ^[[IBM What is exploratory data analysis?](https://www.ibm.com/topics/exploratory-data-analysis)]
+Exploratory data analysis (EDA) is used by data scientists to analyze and investigate data sets and summarize their main characteristics, often employing data visualization methods. It helps determine how best to manipulate data sources to get the answers you need, making it easier for data scientists to discover patterns, spot anomalies, test a hypothesis, or check assumptions.^[[IBM What is exploratory data analysis?](https://www.ibm.com/topics/exploratory-data-analysis)]
 
-<br><br>
+<br>
 
 Four primary types of EDA:
 
@@ -322,17 +331,18 @@ library(ggplot2)
 library(ggExtra)
 library(ggthemes)
 
-# Create a scatter plot with the number of beneficiaries by gender.
-g <- ggplot(df.subset, 
-            aes(x=Bene_Feml_Cnt, 
-                y=Bene_Male_Cnt)) + 
-    geom_point() +
-    theme(legend.position="none") +
-    labs(x="Total Female Beneficiaries",
-         y="Total Male Beneficiaries") +
-    scale_x_continuous(labels=label_number(scale_cut=cut_short_scale())) +
-    scale_y_continuous(labels=label_number(scale_cut=cut_short_scale())) +
-    theme_hc()
+# Create a scatter plot with the launch speed and launch angle.
+g <- ggplot(df.subset |>
+              filter(description=="hit_into_play"), 
+            aes(x=launch_speed, 
+                y=launch_angle)) + 
+  geom_point() +
+  theme(legend.position="none") +
+  labs(x="Launch Speed",
+       y="Launch Angle") +
+  scale_x_continuous(labels=label_number(scale_cut=cut_short_scale())) +
+  scale_y_continuous(labels=label_number(scale_cut=cut_short_scale())) +
+  theme_hc()
 
 ggMarginal(g, type="histogram")
 
@@ -403,8 +413,8 @@ There are two general approaches:
 
 library(mice)
 
-# Remove large dimensional variables
-df.to.impute <- df.subset |> select(-Rndrng_NPI,-Rndrng_Prvdr_Zip5)
+# Filter down to balls put in play that should have values.
+df.to.impute <- df.subset |> filter(description=="hit_into_play")
 
 # Impute missing data using predictive mean matching
 imputed <- df.to.impute |>
@@ -458,13 +468,13 @@ Cognitive biases are systematic patterns of deviation from norm and/or rationali
 Some biases to be aware of:
 
 - **Survivorship bias**: Analyzing just the data that is available without analyzing the larger situation.
-- **False causality**: Seeing correlation between two variables does not imply one causes the other to occur. ^[Something fun to explore: [Spurious correlations](https://www.tylervigen.com/spurious-correlations)]
+- **False causality**: Seeing correlation between two variables does not imply one causes the other to occur.^[Something fun to explore: [Spurious correlations](https://www.tylervigen.com/spurious-correlations)]
 - **Availability bias**: Drawing conclusions on limited data. 
 - **Confirmation bias**: Manipulating data to confirm your own hypothesis. 
 
 ## Simpson's paradox 
 
-Simpson's paradox occurs when groups of data show one particular trend, but this trend is reversed when the groups are combined together. Understanding and identifying this paradox is important for correctly interpreting data. ^[Simpson, Edward H. (1951). "The Interpretation of Interaction in Contingency Tables". Journal of the Royal Statistical Society, Series B. 13: 238–241.]
+Simpson's paradox occurs when groups of data show one particular trend, but this trend is reversed when the groups are combined together. Understanding and identifying this paradox is important for correctly interpreting data.^[Simpson, Edward H. (1951). "The Interpretation of Interaction in Contingency Tables". Journal of the Royal Statistical Society, Series B. 13: 238–241.]
 
 :::: {.columns}
 
@@ -472,13 +482,13 @@ Simpson's paradox occurs when groups of data show one particular trend, but this
 
 <br>
 
-A baseball player can have higher batting average than another on each of two years, but lower than the other when the two are combined. In one case, David Justice had a higher batting average than Derek Jeter in 1995 and 1996, but across the two years, Jeter's average was higher. ^[[Simpon's Paradox by Brilliant](https://brilliant.org/wiki/simpsons-paradox)]
+A baseball player can have higher batting average than another on each of two years, but lower than the other when the two are combined. In one case, David Justice had a higher batting average than Derek Jeter in 1995 and 1996, but across the two years, Jeter's average was higher.^[[Simpon's Paradox by Brilliant](https://brilliant.org/wiki/simpsons-paradox)]
 
 :::
 
 ::: {.column width="50%" layout-valign="top"}
 
-![](https://miro.medium.com/v2/resize:fit:1400/1*HDi8HuaVrumdFP-W9e4PtA.png){fig-alt="Picture explaining Simpson's paradox." fig-align="center"}
+![](https://miro.medium.com/v2/resize:fit:1400/1*HDi8HuaVrumdFP-W9e4PtA.png){fig-alt="Picture explaining Simpson's paradox." fig-align="center" width="70%"}
 
 :::
 
@@ -490,21 +500,21 @@ A baseball player can have higher batting average than another on each of two ye
 
 ::: {.column width="50%"}
 
-_Any observed statistical regularity will tend to collapse once pressure is placed upon it for control purposes._ ^[Goodhart, Charles (1975). "Problems of Monetary Management: The U.K. Experience". In Courakis, Anthony S. (ed.). Inflation, Depression, and Economic Policy in the West. Totowa, New Jersey: Barnes and Noble Books (published 1981). p. 116. ISBN 0-389-20144-8.]
+_Any observed statistical regularity will tend to collapse once pressure is placed upon it for control purposes._^[Goodhart, Charles (1975). "Problems of Monetary Management: The U.K. Experience". In Courakis, Anthony S. (ed.). Inflation, Depression, and Economic Policy in the West. Totowa, New Jersey: Barnes and Noble Books (published 1981). p. 116. ISBN 0-389-20144-8.]
 
-<br><br>
+<br>
 
 or a better way of putting it is: 
 
-<br><br>
+<br>
 
-**When a measure becomes a target, it ceases to be a good measure.** ^[Strathern, Marilyn (1997). "'Improving ratings': audit in the British University system". European Review. John Wiley & Sons. 5 (3): 305–321.]
+**When a measure becomes a target, it ceases to be a good measure.**^[Strathern, Marilyn (1997). "'Improving ratings': audit in the British University system". European Review. John Wiley & Sons. 5 (3): 305–321.]
 
 :::
 
 ::: {.column width="50%"}
 
-![](https://images.prismic.io/sketchplanations/6336f4c3-4c89-41f6-998f-ac595fb33a66_167369765942.jpg?auto=compress%2Cformat&fit=max&w=3840&q=50){fig-align="center" fig-alt="Sketchplanations cartoon explaining Goodhart's Law"}
+![](https://images.prismic.io/sketchplanations/6336f4c3-4c89-41f6-998f-ac595fb33a66_167369765942.jpg?auto=compress%2Cformat&fit=max&w=3840&q=50){fig-align="center" fig-alt="Sketchplanations cartoon explaining Goodhart's Law" width="75%"}
 
 :::
 
@@ -512,12 +522,12 @@ or a better way of putting it is:
 
 # Sharing your data with others
 
-## Reproducibility and Replicability 
+## Reproducibility 
 
 :::: {.columns}
 
 ::: {.column width="75%"}
-Reproducibility is the ability of independent investigators to draw the same conclusions from an experiment by following the documentation shared by the original investigators. Hence, reproducibility requires that another, independent team of investigators have to conduct the same experiment. ^[Gundersen Odd Erik. 2021. The fundamental principles of reproducibility. _Phil. Trans. R. Soc. A._ 379: 20200210. http://doi.org/10.1098/rsta.2020.0210]
+Reproducibility is the ability of independent investigators to draw the same conclusions from an experiment by following the documentation shared by the original investigators.^[Gundersen Odd Erik. 2021. The fundamental principles of reproducibility. _Phil. Trans. R. Soc. A._ 379: 20200210. http://doi.org/10.1098/rsta.2020.0210]
 
 Easy tips for enabling others to reproduce your work:
 
@@ -549,7 +559,7 @@ Easy tips for enabling others to reproduce your work:
 :::
 
 ::: {.column width="25%"}
-![](https://imgs.xkcd.com/comics/the_difference.png){fig-align="center" height="50%"}^[[xkcd 242](https://xkcd.com/242/)]
+![](https://imgs.xkcd.com/comics/the_difference.png){fig-align="center" width="80%"}^[[xkcd 242](https://xkcd.com/242/)]
 :::
 
 ::::
@@ -596,8 +606,6 @@ Pins can be automatically versioned, making it straightforward to track changes,
 ::: {.column width="60%"}
 
 ![](https://imgs.xkcd.com/comics/flawed_data.png){fig-align="center"}
-
-![](img/qr_linkedin.svg){fig-align="center"}
 
 :::
 
